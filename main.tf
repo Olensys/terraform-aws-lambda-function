@@ -65,6 +65,9 @@ module "this" {
   timeout       = var.timeout_s
   publish       = true
 
+  # -1 is the upstream module's "unreserved".
+  reserved_concurrent_executions = var.reserved_concurrency == null ? -1 : var.reserved_concurrency
+
   create_package = var.code.type == "zip_dir"
   source_path    = var.code.type == "zip_dir" ? var.code.path : null
   s3_existing_package = var.code.type == "s3" ? {

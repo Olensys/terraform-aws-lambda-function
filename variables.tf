@@ -114,6 +114,16 @@ variable "timeout_s" {
   }
 }
 
+variable "reserved_concurrency" {
+  description = "Reserved concurrent executions: the most instances this function may run at once, taken from the account pool. Null (default) leaves it unreserved. 0 stops all invocations."
+  type        = number
+  default     = null
+  validation {
+    condition     = var.reserved_concurrency == null || try(var.reserved_concurrency >= 0 && floor(var.reserved_concurrency) == var.reserved_concurrency, false)
+    error_message = "reserved_concurrency must be null or a whole number of 0 or more."
+  }
+}
+
 variable "environment" {
   description = "Plain environment variables. Visible in plans and state; use ssm_environment for secrets."
   type        = map(string)

@@ -58,6 +58,11 @@ output "tracing_mode" {
   value       = var.create ? var.tracing_mode : null
 }
 
+output "reserved_concurrency" {
+  description = "Reserved concurrency passed to the upstream module (-1 means unreserved). Null when create is false."
+  value       = var.create ? (var.reserved_concurrency == null ? -1 : var.reserved_concurrency) : null
+}
+
 output "environment_variable_names" {
   description = "Names (never values) of the environment variables set on the function. Null when create is false."
   value       = var.create ? local.environment_variable_names : null

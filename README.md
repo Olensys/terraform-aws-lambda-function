@@ -7,6 +7,7 @@ Lambda function with scoped IAM, log retention, tracing, optional schedule, even
 - Log group is created before the function with `log_retention_days` retention (default 30).
 - X-Ray tracing is `Active` with the tracing policy attached, unless `tracing_mode = "PassThrough"`, which turns tracing off and skips the policy.
 - ARM64 (`arm64`) unless `code.architecture` is set, or `code.type = "image"`, where the image decides.
+- Concurrency is unreserved unless `reserved_concurrency` is set; `0` stops all invocations.
 - No function URL. Versions are published (`publish = true`).
 - `schedule_expression` creates an EventBridge Scheduler schedule with `flexible_time_window` OFF and a dedicated scheduler role that may only `lambda:InvokeFunction` on this function. Role name is `<name>-scheduler` (name truncated to 54 characters so the role name stays within 64); its trust policy is restricted with `aws:SourceAccount`.
 - Event sources with `type = "sqs"` (the default; also `kinesis`, `dynamodb`, `other`) automatically get `sqs:ReceiveMessage`, `DeleteMessage`, `GetQueueAttributes`, `ChangeMessageVisibility` scoped to that queue ARN. The decision uses `type`, not the ARN value, so it works when the queue is created in the same apply. Non-SQS sources need their read permissions supplied through `policy_json`.
@@ -85,6 +86,7 @@ module "lambda_function" {
 | <a name="input_log_retention_days"></a> [log\_retention\_days](#input\_log\_retention\_days) | CloudWatch log retention in days. | `number` | `30` | no |
 | <a name="input_memory_mb"></a> [memory\_mb](#input\_memory\_mb) | Memory size in MB. | `number` | `256` | no |
 | <a name="input_policy_json"></a> [policy\_json](#input\_policy\_json) | Additional IAM policy document (JSON) attached to the execution role. Null for none. | `string` | `null` | no |
+| <a name="input_reserved_concurrency"></a> [reserved\_concurrency](#input\_reserved\_concurrency) | Reserved concurrent executions: the most instances this function may run at once, taken from the account pool. Null (default) leaves it unreserved. 0 stops all invocations. | `number` | `null` | no |
 | <a name="input_role_name"></a> [role\_name](#input\_role\_name) | Name of the execution role. Null uses the function name. Changing it replaces the role. | `string` | `null` | no |
 | <a name="input_runtime"></a> [runtime](#input\_runtime) | Lambda runtime identifier, for example python3.12. Must be null when code.type is image (enforced by a precondition on output arn). | `string` | `null` | no |
 | <a name="input_schedule_expression"></a> [schedule\_expression](#input\_schedule\_expression) | EventBridge Scheduler expression (rate(...), cron(...) or at(...)). Null disables the schedule. | `string` | `null` | no |
@@ -109,6 +111,7 @@ module "lambda_function" {
 | <a name="output_name"></a> [name](#output\_name) | Name of the function. Null when create is false. |
 | <a name="output_policy_statements"></a> [policy\_statements](#output\_policy\_statements) | SQS consumer policy statements passed to the upstream module. Null when create is false. |
 | <a name="output_qualified_arn"></a> [qualified\_arn](#output\_qualified\_arn) | ARN of the published function version. Null when create is false. |
+| <a name="output_reserved_concurrency"></a> [reserved\_concurrency](#output\_reserved\_concurrency) | Reserved concurrency passed to the upstream module (-1 means unreserved). Null when create is false. |
 | <a name="output_role_arn"></a> [role\_arn](#output\_role\_arn) | ARN of the execution role. Null when create is false. |
 | <a name="output_tags"></a> [tags](#output\_tags) | Tags applied to every taggable resource, with context.extra\_tags merged in. Null when create is false. |
 | <a name="output_tracing_mode"></a> [tracing\_mode](#output\_tracing\_mode) | Tracing mode passed to the upstream module. Null when create is false. |
