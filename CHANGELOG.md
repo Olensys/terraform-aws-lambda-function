@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/Olensys/terraform-aws-lambda-function/compare/v1.2.0...v1.3.0) (2027-01-02)
+
+
+### Features
+
+* add reserved_concurrency ([#10](https://github.com/Olensys/terraform-aws-lambda-function/issues/10)) ([6a64546](https://github.com/Olensys/terraform-aws-lambda-function/commit/6a645466a232788da1313d9ff4d77ffd6507818e))
+
 ## [1.2.0](https://github.com/Olensys/terraform-aws-lambda-function/compare/v1.1.0...v1.2.0) (2026-10-27)
 
 
