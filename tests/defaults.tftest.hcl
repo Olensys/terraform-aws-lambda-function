@@ -76,7 +76,7 @@ run "test_create_false_plans_nothing" {
       output.id == null, output.name == null, output.arn == null, output.invoke_arn == null,
       output.qualified_arn == null, output.role_arn == null, output.log_group_name == null,
       output.event_source_arns == null, output.event_source_mapping == null,
-      output.policy_statements == null, output.tracing_mode == null,
+      output.policy_statements == null, output.tracing_mode == null, output.reserved_concurrency == null,
       output.environment_variable_names == null, output.tags == null,
     ])
     error_message = "All outputs must be null when create is false."
@@ -419,4 +419,60 @@ run "test_tags_contract" {
     condition     = output.tags.Owner == "x" && output.tags.Team == "z"
     error_message = "var.tags must win over context.extra_tags."
   }
+}
+
+run "test_reserved_concurrency_unreserved_by_default" {
+  command = plan
+
+  # SMOKE: the value is passed to the child module; -1 is its "unreserved".
+  assert {
+    condition     = output.reserved_concurrency == -1
+    error_message = "reserved_concurrency must default to unreserved (-1 upstream)."
+  }
+}
+
+run "test_reserved_concurrency_set" {
+  command = plan
+
+  variables {
+    reserved_concurrency = 10
+  }
+
+  assert {
+    condition     = output.reserved_concurrency == 10
+    error_message = "reserved_concurrency must be passed upstream."
+  }
+}
+
+run "test_reserved_concurrency_zero" {
+  command = plan
+
+  variables {
+    reserved_concurrency = 0
+  }
+
+  assert {
+    condition     = output.reserved_concurrency == 0
+    error_message = "reserved_concurrency 0 must be passed upstream, not treated as unset."
+  }
+}
+
+run "test_reserved_concurrency_negative_rejected" {
+  command = plan
+
+  variables {
+    reserved_concurrency = -1
+  }
+
+  expect_failures = [var.reserved_concurrency]
+}
+
+run "test_reserved_concurrency_fraction_rejected" {
+  command = plan
+
+  variables {
+    reserved_concurrency = 2.5
+  }
+
+  expect_failures = [var.reserved_concurrency]
 }
